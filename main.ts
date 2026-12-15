@@ -85,6 +85,13 @@ for (let i = 0; i <= n; i++) {
 
 // Keep the best ten as we sweep the distinct words once: count descending,
 // ties by ascending lexicographic (byte) order, a prefix word first.
+// Tie-break detail: cmp() below compares the raw byte spans in place, so
+// ordering never depends on hash values or on first-seen order; when one
+// word is a strict prefix of the other, the shorter word sorts first
+// (la - lb). The insertion sweep maintains `best` fully sorted, and the
+// early skip only rejects a candidate that is strictly worse than the
+// current tenth entry under that same (count, lexicographic) order --
+// an equal-count word that sorts before tenth place still displaces it.
 const cmp = (a, b) => {
   const sa = dStart[a], sb = dStart[b], la = dLen[a], lb = dLen[b];
   const m = la < lb ? la : lb;
